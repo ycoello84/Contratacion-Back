@@ -10,9 +10,11 @@ import { validateEnv } from './config/env.validation.js';
 import { getTypeOrmConfig } from './config/typeorm.config.js';
 import { AppController } from './app.controller.js';
 import { AppService } from './app.service.js';
+import { AgreementsModule } from './modules/agreements/agreements.module.js';
 import { AuthModule } from './modules/auth/auth.module.js';
 import { CompaniesModule } from './modules/companies/companies.module.js';
 import { ContractingModule } from './modules/contracting/contracting.module.js';
+import { MeetingsModule } from './modules/meetings/meetings.module.js';
 import { UsersModule } from './modules/users/users.module.js';
 import { WorkersModule } from './modules/workers/workers.module.js';
 
@@ -31,6 +33,8 @@ import { WorkersModule } from './modules/workers/workers.module.js';
     CompaniesModule,
     WorkersModule,
     ContractingModule,
+    MeetingsModule,
+    AgreementsModule,
   ],
   controllers: [AppController],
   providers: [

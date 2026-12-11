@@ -1,11 +1,20 @@
-import { Column, Entity, Index, OneToMany } from 'typeorm';
-import { type Relation } from 'typeorm';
+import {
+  Column,
+  Entity,
+  Index,
+  JoinTable,
+  ManyToMany,
+  OneToMany,
+  type Relation,
+} from 'typeorm';
 import { BaseEntity } from '../../../common/entities/base.entity.js';
+import { MeetingStatus } from '../../agreements/enums/agreement.enums.js';
+import { Worker } from '../../workers/entities/worker.entity.js';
 import { CommitteeResolution } from './committee-resolution.entity.js';
 
 /**
- * Representa cada sesión ordinaria o extraordinaria del Comité de Contratación (Acta).
- * Agrupa los acuerdos tomados en una misma fecha (Hoja "Acuerdos").
+ * Representa cada sesión ordinaria o extraordinaria del Comité de Contratación (Acta / Reunión).
+ * Agrupa los acuerdos tomados en una misma fecha (Hoja "Acuerdos", relación 1:N).
  */
 @Entity('committee_minutes')
 @Index(['year', 'minuteNumber'], { unique: true })
@@ -23,13 +32,31 @@ export class CommitteeMinute extends BaseEntity {
   @Column({ name: 'session_date', type: 'date' })
   sessionDate: Date;
 
+  /** Estado operativo de la reunión */
+  @Index()
+  @Column({
+    type: 'enum',
+    enum: MeetingStatus,
+    default: MeetingStatus.IN_SESSION,
+  })
+  status: MeetingStatus;
+
   /** Notas generales o resumen del orden del día */
   @Column({ name: 'agenda_summary', type: 'text', nullable: true })
   agendaSummary: string | null;
 
-  /** Acuerdos aprobados en esta sesión */
+  /** Miembros del CC e invitados asistentes a la reunión */
+  @ManyToMany(() => Worker)
+  @JoinTable({
+    name: 'meeting_workers',
+    joinColumn: { name: 'minute_id', referencedColumnName: 'id' },
+    inverseJoinColumn: { name: 'worker_id', referencedColumnName: 'id' },
+  })
+  attendees: Relation<Worker>[];
+
+  /** Acuerdos aprobados en esta sesión (1 Reunión : N Acuerdos) */
   @OneToMany(() => CommitteeResolution, (resolution) => resolution.minute, {
-    cascade: true,
+    cascade: ['insert', 'update'],
   })
   resolutions: Relation<CommitteeResolution>[];
 }

@@ -68,17 +68,12 @@ export enum ValidityType {
   INDEFINITE = 'INDEFINITE',
 }
 
-/**
- * Estado de ejecución de un acuerdo adoptado por el Comité de Contratación.
- */
-export enum ResolutionStatus {
-  /** En plazo de ejecución */
-  PENDING = 'PENDING',
-  /** Ejecutado satisfactoriamente */
-  FULFILLED = 'FULFILLED',
-  /** Incumplido fuera de fecha */
-  UNFULFILLED = 'UNFULFILLED',
-}
+export {
+  MeetingStatus,
+  OfcDecisionStatus,
+  ResolutionStatus,
+  ResolutionType,
+} from '../../agreements/enums/agreement.enums.js';
 
 /**
  * Naturaleza jurídica de la contraparte contractual.

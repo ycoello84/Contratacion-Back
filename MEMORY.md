@@ -1,5 +1,28 @@
 # MEMORY.md - Historial de Cambios y Progreso
 
+## [2026-12-11] - Implementación de Módulos de Reuniones (`/meetings`) y Acuerdos (`/agreements`) del Comité de Contratación
+
+### Cambios realizados:
+1. **Especificación arquitectónica:**
+   - Creación de `docs/architecture/modulo_acuerdos_y_reuniones_cc.md` basada en la pestaña `'Acuerdos'` del Excel 2026 y su relación `1:N` con Reuniones (`Actas del CC`).
+2. **Evolución de entidades y enums (`src/modules/agreements/enums/agreement.enums.ts` y `src/modules/contracting/entities/`):**
+   - Nuevos enums: `MeetingStatus`, `ResolutionType`, `OfcDecisionStatus` y estado `DRAFT` en `ResolutionStatus` (re-exportados en `contracting.enums.ts` para compatibilidad).
+   - `CommitteeMinute` (`committee_minutes`): agregados `status` y relación `M:N` `attendees` (`meeting_workers`) con `Worker`.
+   - `CommitteeResolution` (`committee_resolutions`): agregados `year`, `resolutionType`, `responsibleWorker` / `responsibleWorkerId`, trazabilidad OFC (`ofcDecisionStatus`, `ofcMinuteNumber`, `ofcResolutionNumber`, `ofcDecisionDate`) y `resolutionNumber` nullable para acuerdos `DRAFT`.
+   - Actualizado `DatabaseSeederService` para persistir `year` en las resoluciones sembradas.
+3. **Módulo de Reuniones (`src/modules/meetings/`):**
+   - `MeetingsModule`, `MeetingsController`, `MeetingsService` y DTOs (`CreateMeetingDto`, `UpdateMeetingDto`, `FindMeetingsQueryDto`).
+   - Autogeneración de `minuteNumber` por año, asignación de trabajadores asistentes y creación automática del acuerdo inicial de aprobación del Orden del Día.
+4. **Módulo de Acuerdos (`src/modules/agreements/`):**
+   - `AgreementsModule`, `AgreementsController` (`/agreements`), `MeetingAgreementsController` (`/meetings/:meetingId/agreements`), `AgreementsService` y DTOs (`CreateAgreementDto`, `CreateMeetingAgreementDto`, `BulkCreateAgreementsDto`, `UpdateAgreementDto`, `UpdateAgreementStatusDto`, `RegisterOfcDecisionDto`, `FindAgreementsQueryDto`).
+   - Autogeneración atómica del consecutivo anual `resolutionNumber`, validación cronológica (`dueDate >= sessionDate`), carga masiva transaccional por reunión (`/bulk`), KPIs de cumplimiento (`/agreements/summary`) y propagación de dictamen OFC/cancelación hacia `ContractRequest`.
+   - Registrados `MeetingsModule` y `AgreementsModule` en `src/app.module.ts`.
+5. **Calidad y pruebas:**
+   - Nuevas pruebas unitarias en `src/modules/meetings/meetings.service.spec.ts` (4 tests) y `src/modules/agreements/agreements.service.spec.ts` (5 tests).
+   - Verificación limpia con `pnpm run build`, `pnpm run lint` (`0 errores, 0 warnings`) y `pnpm run test` (`11/11 pasando`).
+
+---
+
 ## [2026-11-08] - Seed de administrador del sitio
 
 ### Cambios realizados:

@@ -155,6 +155,7 @@ export class DatabaseSeederService {
 
             resolution = manager.create(CommitteeResolution, {
               minute,
+              year: minute.year,
               agendaItem: resSeed.agendaItem,
               resolutionNumber: resSeed.resolutionNumber,
               description: resSeed.description,

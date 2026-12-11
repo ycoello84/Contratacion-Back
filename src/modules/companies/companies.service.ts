@@ -22,19 +22,25 @@ export class CompaniesService {
   ) {}
 
   async create(createCompanyDto: CreateCompanyDto): Promise<Company> {
-    await this.ensureTaxIdIsAvailable(createCompanyDto.taxId);
+    const normalizedTaxId = createCompanyDto.taxId.trim().toUpperCase();
+    const normalizedBusinessName = createCompanyDto.businessName.trim();
+
+    await this.ensureCompanyDoesNotExist(
+      normalizedTaxId,
+      normalizedBusinessName,
+    );
 
     if (createCompanyDto.parentCompanyId) {
       await this.ensureParentExists(createCompanyDto.parentCompanyId);
     }
 
     const company = this.repository.create({
-      businessName: createCompanyDto.businessName,
-      taxId: createCompanyDto.taxId,
-      acronym: createCompanyDto.acronym ?? null,
-      address: createCompanyDto.address ?? null,
-      phone: createCompanyDto.phone ?? null,
-      contactEmail: createCompanyDto.contactEmail ?? null,
+      businessName: normalizedBusinessName,
+      taxId: normalizedTaxId,
+      acronym: createCompanyDto.acronym?.trim() || null,
+      address: createCompanyDto.address?.trim() || null,
+      phone: createCompanyDto.phone?.trim() || null,
+      contactEmail: createCompanyDto.contactEmail?.trim() || null,
       isUeb: createCompanyDto.isUeb ?? (createCompanyDto.parentCompanyId ? true : false),
       parentCompanyId: createCompanyDto.parentCompanyId ?? null,
     });
@@ -95,16 +101,26 @@ export class CompaniesService {
   async update(id: number, updateCompanyDto: UpdateCompanyDto): Promise<Company> {
     const company = await this.findOne(id);
 
+    const nextTaxId = updateCompanyDto.taxId
+      ? updateCompanyDto.taxId.trim().toUpperCase()
+      : company.taxId;
+    const nextBusinessName = updateCompanyDto.businessName
+      ? updateCompanyDto.businessName.trim()
+      : company.businessName;
+
     if (
-      updateCompanyDto.taxId &&
-      updateCompanyDto.taxId !== company.taxId
+      nextTaxId.toLowerCase() !== company.taxId.toLowerCase() ||
+      nextBusinessName.toLowerCase() !== company.businessName.toLowerCase()
     ) {
-      await this.ensureTaxIdIsAvailable(updateCompanyDto.taxId, id);
-      company.taxId = updateCompanyDto.taxId;
+      await this.ensureCompanyDoesNotExist(nextTaxId, nextBusinessName, id);
+    }
+
+    if (updateCompanyDto.taxId !== undefined) {
+      company.taxId = nextTaxId;
     }
 
     if (updateCompanyDto.businessName !== undefined) {
-      company.businessName = updateCompanyDto.businessName;
+      company.businessName = nextBusinessName;
     }
 
     if (updateCompanyDto.acronym !== undefined) {
@@ -163,17 +179,32 @@ export class CompaniesService {
     }
   }
 
-  private async ensureTaxIdIsAvailable(
+  private async ensureCompanyDoesNotExist(
     taxId: string,
+    businessName: string,
     ignoreId?: number,
   ): Promise<void> {
-    const existing = await this.repository.findOne({
-      where: { taxId },
-    });
+    const existingByTaxId = await this.repository
+      .createQueryBuilder('company')
+      .where('LOWER(TRIM(company.taxId)) = LOWER(:taxId)', { taxId })
+      .getOne();
 
-    if (existing && existing.id !== ignoreId) {
+    if (existingByTaxId && existingByTaxId.id !== ignoreId) {
       throw new ConflictException(
-        `Ya existe una empresa con la identificación fiscal ${taxId}.`,
+        `Ya existe una empresa registrada con la identificación fiscal "${taxId}".`,
+      );
+    }
+
+    const existingByName = await this.repository
+      .createQueryBuilder('company')
+      .where('LOWER(TRIM(company.businessName)) = LOWER(:businessName)', {
+        businessName,
+      })
+      .getOne();
+
+    if (existingByName && existingByName.id !== ignoreId) {
+      throw new ConflictException(
+        `Ya existe una empresa registrada con la razón social "${businessName}".`,
       );
     }
   }
