@@ -23,7 +23,7 @@ import { ContractRequest } from './contract-request.entity.js';
  * con una o varias solicitudes de contrato.
  */
 @Entity('committee_resolutions')
-@Index(['minuteId', 'resolutionNumber'], { unique: true })
+@Index(['resolutionNumber', 'minuteId'], { unique: true })
 @Index(['year', 'resolutionNumber'])
 export class CommitteeResolution extends BaseEntity {
   /** Reunión / Acta a la que pertenece el acuerdo (Relación N:1 obligatoria) */
@@ -34,6 +34,7 @@ export class CommitteeResolution extends BaseEntity {
   @JoinColumn({ name: 'minute_id' })
   minute: Relation<CommitteeMinute>;
 
+  @Index('IDX_committee_resolutions_minute_id')
   @Column({ name: 'minute_id', type: 'uuid' })
   minuteId: string;
 

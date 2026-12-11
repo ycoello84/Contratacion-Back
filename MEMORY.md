@@ -8,7 +8,7 @@
 2. **Evolución de entidades y enums (`src/modules/agreements/enums/agreement.enums.ts` y `src/modules/contracting/entities/`):**
    - Nuevos enums: `MeetingStatus`, `ResolutionType`, `OfcDecisionStatus` y estado `DRAFT` en `ResolutionStatus` (re-exportados en `contracting.enums.ts` para compatibilidad).
    - `CommitteeMinute` (`committee_minutes`): agregados `status` y relación `M:N` `attendees` (`meeting_workers`) con `Worker`.
-   - `CommitteeResolution` (`committee_resolutions`): agregados `year`, `resolutionType`, `responsibleWorker` / `responsibleWorkerId`, trazabilidad OFC (`ofcDecisionStatus`, `ofcMinuteNumber`, `ofcResolutionNumber`, `ofcDecisionDate`) y `resolutionNumber` nullable para acuerdos `DRAFT`.
+   - `CommitteeResolution` (`committee_resolutions`): agregados `year`, `resolutionType`, `responsibleWorker` / `responsibleWorkerId`, trazabilidad OFC (`ofcDecisionStatus`, `ofcMinuteNumber`, `ofcResolutionNumber`, `ofcDecisionDate`) y `resolutionNumber` nullable para acuerdos `DRAFT`. Se definió `@Index('IDX_committee_resolutions_minute_id')` sobre `minuteId` e índice único `@Index(['resolutionNumber', 'minuteId'], { unique: true })` para evitar bloqueo `ER_DROP_INDEX_FK` en MySQL 8 al sincronizar columnas con TypeORM.
    - Actualizado `DatabaseSeederService` para persistir `year` en las resoluciones sembradas.
 3. **Módulo de Reuniones (`src/modules/meetings/`):**
    - `MeetingsModule`, `MeetingsController`, `MeetingsService` y DTOs (`CreateMeetingDto`, `UpdateMeetingDto`, `FindMeetingsQueryDto`).
