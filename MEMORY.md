@@ -1,5 +1,21 @@
 # MEMORY.md - Historial de Cambios y Progreso
 
+## [2026-12-14] - Carga Deduplicada de Empresas (`Registro del CC`) y Acuerdos (`Acuerdos`) 2025–2026
+
+### Cambios realizados:
+1. **Datasets de Acuerdos (`src/database/cc-sync/`):**
+   - `agreements-2025.ts` (Actas 1–48, Acuerdos 1–276) y `agreements-2026.ts` (Actas 1–50, Acuerdos 1–180), incluyendo colores de dictamen OFC y comentarios de Acta/Acuerdo OFC.
+2. **Script idempotente de sincronización (`src/database/sync-companies-and-agreements.ts` y `package.json`):**
+   - Nuevo comando `pnpm run sync:companies-agreements` que opera en transacción ACID, descarta filas con información incompleta y evita duplicados por nombre normalizado (`UEB` ↔ `Unidad Empresarial de Base`), `taxId` y `(minuteId, resolutionNumber)`.
+3. **Resultados verificados en MySQL (`contratacion_db`):**
+   - **Empresas (`companies`):** `137` nuevas empresas insertadas desde `Registro del CC` 2025–2026 (`142` totales contando las `5` previas); omitidos duplicados (`Ramón de Antilla`, `SEPSA Holguín`) y filas incompletas (`2025` filas 207–208).
+   - **Reuniones (`committee_minutes`):** `90` actas totales (`48` de 2025 + `42` de 2026); omitidas las Actas 43–50 de 2026 sin acuerdos completos.
+   - **Acuerdos (`committee_resolutions`):** `381` nuevos acuerdos insertados (`235` de 2025 + `146` de 2026, total `389` en BD); omitidos `9` duplicados (`8` existentes de 2026 + `1` `Acuerdo No. 75` duplicado en Acta 12 de 2025) y `77` filas incompletas (`41` de 2025 + `36` de 2026 sin `Fecha Cmpto`, `Responsable`, `Acuerdo No.` o estado).
+   - **Vínculos con contratos (`contract_request_resolutions`):** `362` nuevos vínculos creados (`367` totales).
+   - Validación limpia con `pnpm run lint` (`0 warnings, 0 errors`).
+
+---
+
 ## [2026-12-14] - Refactorización de `GET /contracting/requests` (`findAll`) con Filtrado Completo y Paginado de 10 por Defecto
 
 ### Cambios realizados:
