@@ -6,6 +6,7 @@ import {
   ResolutionStatus,
   ValidityType,
 } from '../enums/contracting.enums.js';
+import { REMAINING_CONTRACT_REQUESTS_SEED } from './remaining-contracts.seed.data.js';
 
 /** Actas y acuerdos reales de inicio de año 2026 (Hoja "Acuerdos") */
 export const MINUTES_SEED = [
@@ -125,8 +126,8 @@ export const MINUTES_SEED = [
   },
 ];
 
-/** Primeros 20 registros reales de la hoja "Registro del CC" (2026) */
-export const CONTRACT_REQUESTS_SEED = [
+/** Registros completos (No. 1 al No. 105) de la hoja "Registro del CC" (2026) */
+const INITIAL_CONTRACT_REQUESTS_SEED = [
   {
     registrationYear: 2026,
     consecutiveNumber: 1,
@@ -641,4 +642,9 @@ export const CONTRACT_REQUESTS_SEED = [
     uebMinutesReference: 'Acta No. 09 - 02/03/2026 - Acuerdo 31',
     remarks: null,
   },
+];
+
+export const CONTRACT_REQUESTS_SEED = [
+  ...INITIAL_CONTRACT_REQUESTS_SEED,
+  ...REMAINING_CONTRACT_REQUESTS_SEED,
 ];

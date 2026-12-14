@@ -1,5 +1,21 @@
 # MEMORY.md - Historial de Cambios y Progreso
 
+## [2026-12-13] - Verificación e Inserción de Contratos Faltantes de la Pestaña "Registro del CC"
+
+### Cambios realizados:
+1. **Auditoría contra base de datos (`contratacion_db`):**
+   - Se verificaron los registros existentes en `contract_requests`: solo estaban cargados los primeros **20 contratos** (`No. 1` al `No. 20`, de `ECIE 2026-20-01` a `ECIE 2026-20-15-01`), faltando **85 contratos** (`No. 21` al `No. 105`, filas 28 a 112 del Excel, incluyendo la fila 71 sin numerar `ECIE 2026-20-34` como `No. 64`).
+2. **Ampliación de catálogo de contrapartes (`src/modules/contracting/seeds/catalogs.seed.data.ts`):**
+   - Incorporadas **40 nuevas contrapartes** normalizadas (pasando de 17 a **57 contrapartes** en `counterparties`), incluyendo naturaleza jurídica (`STATE_ENTERPRISE`, `UEB`, `COOPERATIVE`, `SME_LLC`, `SELF_EMPLOYED`, `OTHER`) y código fiscal cuando figura en el Excel.
+3. **Nuevos contratos (`src/modules/contracting/seeds/remaining-contracts.seed.data.ts`):**
+   - Registrados los **85 contratos faltantes** (`No. 21` al `No. 105`) integrados en `CONTRACT_REQUESTS_SEED` (`contracts-and-minutes.seed.data.ts`), mapeando importes, tipos de vigencia, conversión de fecha serial Excel (`47322` → `2029-07-23` en `ECIE 2026-20-17`), estados según colores de la hoja `Leyenda`, archivo en Economía y comentarios de dictamen OFC.
+   - Resueltas automáticamente las jerarquías `parent_contract_id` entre contratos principales, específicos y suplementos (`ECIE 2026-20-19-01`, `ECIE 2026-20-27-1`, `ECIE 2025-20-75-02-1`, `ECIE 2026-20-35-01`, `ECIE 2026-20-10-1`, `ECIE 2026-20-28-1`, `ECIE 2026-20-50-01`).
+4. **Script CLI idempotente (`src/database/seed-contracts.ts` y `package.json`):**
+   - Nuevo comando `pnpm run seed:contracts` y validaciones explícitas en `DatabaseSeederService`.
+   - Ejecutado exitosamente en MySQL (`20 ya existentes, 85 nuevos insertados` → **105/105 contratos** del Excel en BD) y validado con `pnpm run lint` (`0 errores, 0 warnings`).
+
+---
+
 ## [2026-12-11] - Implementación de Módulos de Reuniones (`/meetings`) y Acuerdos (`/agreements`) del Comité de Contratación
 
 ### Cambios realizados:

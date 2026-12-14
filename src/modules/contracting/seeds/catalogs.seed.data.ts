@@ -28,7 +28,7 @@ export const SPECIALIZED_AREAS_SEED = [
   { code: 'CLIENTE_2', name: 'Cliente No.2' },
 ];
 
-/** Catálogo inicial de Contrapartes normalizadas (evitando duplicidades ortográficas) */
+/** Catálogo completo de Contrapartes normalizadas de la hoja "Registro del CC" (No. 1 al 105) */
 export const COUNTERPARTIES_SEED = [
   {
     officialName: 'Empresa de Grupos Electrógenos y Servicios Eléctricos',
@@ -129,6 +129,250 @@ export const COUNTERPARTIES_SEED = [
   {
     officialName: 'Empresa de Ingeniería y Proyectos de la Electricidad',
     acronym: 'INEL',
+    parentAgency: 'UNE / MINEM',
+    legalNature: LegalNature.STATE_ENTERPRISE,
+  },
+  // Nuevas contrapartes (Registros No. 21 al No. 105)
+  {
+    officialName: 'Sociedad de Interfaz de Ciencia y Tecnología de la Universidad de Holguín S.A.',
+    acronym: 'EICT UHo S.A.',
+    parentAgency: 'MES',
+    legalNature: LegalNature.SME_LLC,
+  },
+  {
+    officialName: 'Empresa de Educación Vial y Conducción TRAMOS',
+    acronym: 'TRAMOS',
+    parentAgency: 'MITRANS',
+    legalNature: LegalNature.STATE_ENTERPRISE,
+  },
+  {
+    officialName: 'Empresa de Ingeniería y Proyectos de la Electricidad (INEL), UEB Filial Holguín',
+    acronym: 'INEL Filial Holguín',
+    parentAgency: 'UNE / MINEM',
+    legalNature: LegalNature.UEB,
+  },
+  {
+    officialName: 'Cooperativa de Créditos y Servicios Adel Calderón Fonseca',
+    acronym: 'CCS Adel Calderón Fonseca',
+    parentAgency: 'ANAP',
+    legalNature: LegalNature.COOPERATIVE,
+  },
+  {
+    officialName: 'Raúl Remides Castro Azahares',
+    acronym: 'TCP Raúl Remides Castro',
+    parentAgency: null,
+    legalNature: LegalNature.SELF_EMPLOYED,
+  },
+  {
+    officialName: 'Sociedad Mercantil MEGAMELIUS S.R.L.',
+    acronym: 'MEGAMELIUS S.R.L.',
+    parentAgency: null,
+    legalNature: LegalNature.SME_LLC,
+  },
+  {
+    officialName: 'Ernesto Luis Martínez Serrano',
+    acronym: 'TCP Ernesto Luis Martínez',
+    parentAgency: null,
+    legalNature: LegalNature.SELF_EMPLOYED,
+  },
+  {
+    officialName: 'Empresa Recinto de Exposiciones de Holguín, EXPOHOLGUÍN',
+    acronym: 'EXPOHOLGUÍN',
+    parentAgency: 'Gobierno Provincial Holguín',
+    legalNature: LegalNature.STATE_ENTERPRISE,
+  },
+  {
+    officialName: 'Empresa de Acopio Holguín',
+    acronym: 'Acopio Holguín',
+    parentAgency: 'MINAG',
+    legalNature: LegalNature.STATE_ENTERPRISE,
+  },
+  {
+    officialName:
+      'Empresa de Seguridad y Protección del Consejo de la Administración Provincial del Poder Popular de Holguín (SEPRO)',
+    acronym: 'SEPRO Holguín',
+    parentAgency: 'Gobierno Provincial Holguín',
+    legalNature: LegalNature.STATE_ENTERPRISE,
+  },
+  {
+    officialName: 'Cooperativa de Créditos y Servicios Rosell Cruz',
+    acronym: 'CCS Rosell Cruz',
+    parentAgency: 'ANAP',
+    legalNature: LegalNature.COOPERATIVE,
+  },
+  {
+    officialName: 'Sociedad Mercantil Consultores Asociados S.A. (CONAS)',
+    acronym: 'CONAS S.A.',
+    parentAgency: null,
+    legalNature: LegalNature.SME_LLC,
+  },
+  {
+    officialName: 'Empresa Filial EISA Holguín Capitán Alberto Fernández Montes de Oca',
+    acronym: 'EISA Holguín',
+    parentAgency: 'MINDUS',
+    legalNature: LegalNature.STATE_ENTERPRISE,
+  },
+  {
+    officialName: 'Empresa Geocuba Oriente Norte, Geocuba Gráfica Holguín',
+    acronym: 'Geocuba Gráfica Holguín',
+    parentAgency: 'MINFAR',
+    legalNature: LegalNature.STATE_ENTERPRISE,
+  },
+  {
+    officialName: 'José Luis Leyva Valdés',
+    acronym: 'TCP José Luis Leyva',
+    parentAgency: null,
+    legalNature: LegalNature.SELF_EMPLOYED,
+  },
+  {
+    officialName: 'Cooperativa de Créditos y Servicios Antonio Barrera Labrada',
+    acronym: 'CCS Antonio Barrera Labrada',
+    parentAgency: 'ANAP',
+    legalNature: LegalNature.COOPERATIVE,
+  },
+  {
+    officialName: 'Empresa Eléctrica Santiago de Cuba, UEB Alumbrado y Soterrado',
+    acronym: 'UEB Alumbrado y Soterrado Stgo',
+    parentAgency: 'UNE / MINEM',
+    legalNature: LegalNature.UEB,
+  },
+  {
+    officialName: 'Empresa Nacional de Perforación y Construcciones (CAUDAL)',
+    acronym: 'CAUDAL',
+    parentAgency: 'INRH',
+    legalNature: LegalNature.STATE_ENTERPRISE,
+  },
+  {
+    officialName:
+      'Centro de Estudios de Superación Posgraduada de la Asociación Nacional de Economistas y Contadores de Cuba (CESPANEC)',
+    acronym: 'CESPANEC',
+    parentAgency: 'ANEC',
+    legalNature: LegalNature.OTHER,
+  },
+  {
+    officialName: 'Empresa Agencia de Protección Contra Incendios, UEB APCI Oriente Norte',
+    acronym: 'APCI Oriente Norte',
+    parentAgency: 'MININT',
+    legalNature: LegalNature.UEB,
+  },
+  {
+    officialName: 'Empresa Provincial de Industrias Locales Varias de Holguín',
+    acronym: 'EPILV Holguín',
+    parentAgency: 'Gobierno Provincial Holguín',
+    legalNature: LegalNature.STATE_ENTERPRISE,
+  },
+  {
+    officialName: 'Sociedad Mercantil Filial COPEXTEL Holguín S.A.',
+    acronym: 'COPEXTEL Holguín S.A.',
+    parentAgency: 'MINDUS',
+    legalNature: LegalNature.SME_LLC,
+  },
+  {
+    officialName: 'Empresa de Bebidas y Refrescos Holguín',
+    acronym: 'EMBER Holguín',
+    parentAgency: 'MINAL',
+    legalNature: LegalNature.STATE_ENTERPRISE,
+  },
+  {
+    officialName: 'Empresa de Gas Licuado Oriente, UEB Gas Licuado de Holguín (GASLOR)',
+    acronym: 'GASLOR Holguín',
+    parentAgency: 'CUPET / MINEM',
+    legalNature: LegalNature.UEB,
+  },
+  {
+    officialName: 'Empresa de Acueducto y Alcantarillado Holguín, UEB Holguín',
+    acronym: 'UEB Acueducto Holguín',
+    parentAgency: 'INRH',
+    legalNature: LegalNature.UEB,
+  },
+  {
+    officialName: 'Pedro Luperón Silot',
+    acronym: 'TCP Pedro Luperón Silot',
+    parentAgency: null,
+    legalNature: LegalNature.SELF_EMPLOYED,
+  },
+  {
+    officialName: 'Empresa Provincial Productora y Distribuidora de Alimentos de Holguín, UEB NUMA',
+    acronym: 'UEB NUMA Holguín',
+    parentAgency: 'MINAL',
+    legalNature: LegalNature.UEB,
+  },
+  {
+    officialName: 'Empresa Mayorista de Productos Alimenticios y Otros Bienes de Consumo de Holguín',
+    acronym: 'EMPA Holguín',
+    parentAgency: 'MINCIN',
+    legalNature: LegalNature.STATE_ENTERPRISE,
+  },
+  {
+    officialName: 'Empresa Comercializadora y de Servicios de Productos Universales de Holguín',
+    acronym: 'Productos Universales Holguín',
+    parentAgency: 'MINCIN',
+    legalNature: LegalNature.STATE_ENTERPRISE,
+  },
+  {
+    officialName: 'Empresa Constructora de Obras de Arquitectura No. 19 (ACIMUT)',
+    acronym: 'ACIMUT',
+    parentAgency: 'MICONS',
+    legalNature: LegalNature.STATE_ENTERPRISE,
+  },
+  {
+    officialName: 'Servicios Especializados de Protección S.A. (SEPSA) Granma',
+    acronym: 'SEPSA Granma',
+    parentAgency: 'MININT',
+    legalNature: LegalNature.SME_LLC,
+  },
+  {
+    officialName: 'Sociedad Unipersonal de Responsabilidad Limitada JOAN SAGAR S.U.R.L.',
+    acronym: 'JOAN SAGAR S.U.R.L.',
+    parentAgency: null,
+    legalNature: LegalNature.SME_LLC,
+  },
+  {
+    officialName: 'Sociedad Unipersonal de Responsabilidad Limitada ARMACAR S.U.R.L.',
+    acronym: 'ARMACAR S.U.R.L.',
+    parentAgency: null,
+    legalNature: LegalNature.SME_LLC,
+  },
+  {
+    officialName: 'Pedro Enrique Espinosa Matos',
+    acronym: 'TCP Pedro Enrique Espinosa',
+    parentAgency: null,
+    taxOrReeupCode: '89072842465',
+    legalNature: LegalNature.SELF_EMPLOYED,
+  },
+  {
+    officialName: 'Héctor Segundo Pérez Riverón',
+    acronym: 'TCP Héctor Segundo Pérez',
+    parentAgency: null,
+    legalNature: LegalNature.SELF_EMPLOYED,
+  },
+  {
+    officialName: 'Agencia Internacional de Inspección y Ajustes de Averías INTERMAR S.A.',
+    acronym: 'INTERMAR S.A.',
+    parentAgency: 'MFP',
+    legalNature: LegalNature.SME_LLC,
+  },
+  {
+    officialName: 'Empresa Central de Equipos CUBIZA, UEB Holguín',
+    acronym: 'UEB CUBIZA Holguín',
+    parentAgency: 'MICONS',
+    legalNature: LegalNature.UEB,
+  },
+  {
+    officialName: 'Sociedad de Responsabilidad Limitada MPM M MAGNUS SOLUCIONES S.R.L.',
+    acronym: 'MPM M MAGNUS S.R.L.',
+    parentAgency: null,
+    legalNature: LegalNature.SME_LLC,
+  },
+  {
+    officialName: 'Empresa Estatal Cubana MOVITEL',
+    acronym: 'MOVITEL',
+    parentAgency: 'MINCOM',
+    legalNature: LegalNature.STATE_ENTERPRISE,
+  },
+  {
+    officialName: 'Empresa de Ingeniería y Proyectos de la Electricidad (INEL) La Habana',
+    acronym: 'INEL La Habana',
     parentAgency: 'UNE / MINEM',
     legalNature: LegalNature.STATE_ENTERPRISE,
   },

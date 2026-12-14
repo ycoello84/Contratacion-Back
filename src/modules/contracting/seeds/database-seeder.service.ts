@@ -67,12 +67,34 @@ export class DatabaseSeederService {
       this.logger.log('Cargando solicitudes de contrato y resolviendo jerarquías...');
       const requestsByCode = new Map<string, ContractRequest>();
 
+      let insertedContracts = 0;
+      let existingContracts = 0;
+
       for (const item of CONTRACT_REQUESTS_SEED) {
         let req = await manager.findOne(ContractRequest, {
           where: { ecieInternalCode: item.ecieInternalCode },
         });
 
         if (!req) {
+          const counterparty = counterpartiesMap.get(item.counterpartyAcronym);
+          if (!counterparty) {
+            throw new Error(
+              `Contraparte no encontrada para acrónimo: ${item.counterpartyAcronym} (contrato ${item.ecieInternalCode})`,
+            );
+          }
+          const contractType = typesMap.get(item.contractTypeCode);
+          if (!contractType) {
+            throw new Error(
+              `Tipo de contrato no encontrado: ${item.contractTypeCode} (contrato ${item.ecieInternalCode})`,
+            );
+          }
+          const specializedArea = areasMap.get(item.areaCode);
+          if (!specializedArea) {
+            throw new Error(
+              `Área especializada no encontrada: ${item.areaCode} (contrato ${item.ecieInternalCode})`,
+            );
+          }
+
           req = manager.create(ContractRequest, {
             registrationYear: item.registrationYear,
             consecutiveNumber: item.consecutiveNumber,
@@ -80,9 +102,9 @@ export class DatabaseSeederService {
             counterpartyContractNumber: item.counterpartyContractNumber,
             instrumentCategory: item.instrumentCategory,
             subInstrumentNumber: item.subInstrumentNumber,
-            counterparty: counterpartiesMap.get(item.counterpartyAcronym)!,
-            contractType: typesMap.get(item.contractTypeCode)!,
-            specializedArea: areasMap.get(item.areaCode)!,
+            counterparty,
+            contractType,
+            specializedArea,
             subject: item.subject,
             uebEntryDate: new Date(item.uebEntryDate),
             legalOpinionDate: item.legalOpinionDate
@@ -105,9 +127,16 @@ export class DatabaseSeederService {
             remarks: item.remarks,
           });
           req = await manager.save(req);
+          insertedContracts += 1;
+        } else {
+          existingContracts += 1;
         }
         requestsByCode.set(req.ecieInternalCode, req);
       }
+
+      this.logger.log(
+        `Contratos verificados: ${existingContracts} ya existentes, ${insertedContracts} nuevos insertados.`,
+      );
 
       for (const item of CONTRACT_REQUESTS_SEED) {
         if (!item.parentCode) continue;
