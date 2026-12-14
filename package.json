@@ -12,6 +12,7 @@
     "format": "prettier --write \"src/**/*.ts\" \"test/**/*.ts\"",
     "seed:admin": "node --import tsx src/database/seed-admin.ts",
     "seed:contracts": "nest build && node dist/database/seed-contracts.js",
+    "sync:cc": "nest build && node dist/database/sync-cc-registry.js",
     "start": "nest start",
     "start:dev": "nest start --watch",
     "start:debug": "nest start --debug --watch",

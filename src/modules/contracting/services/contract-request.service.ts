@@ -8,10 +8,16 @@ import { InjectRepository } from '@nestjs/typeorm';
 import { DataSource, Repository } from 'typeorm';
 import {
   buildPaginatedResult,
+  DEFAULT_PAGE,
   PaginatedResult,
 } from '../../../common/dto/pagination.dto.js';
 import { CreateContractRequestDto } from '../dto/create-contract-request.dto.js';
-import { FindContractRequestsQueryDto } from '../dto/find-contract-requests-query.dto.js';
+import {
+  ContractRequestSortBy,
+  DEFAULT_CONTRACT_REQUESTS_LIMIT,
+  FindContractRequestsQueryDto,
+  SortOrder,
+} from '../dto/find-contract-requests-query.dto.js';
 import { UpdateContractRequestDto } from '../dto/update-contract-request.dto.js';
 import { ContractRequest } from '../entities/contract-request.entity.js';
 import { ContractType } from '../entities/contract-type.entity.js';
@@ -20,7 +26,19 @@ import { SpecializedArea } from '../entities/specialized-area.entity.js';
 import {
   AmountType,
   InstrumentCategory,
+  RequestStatus,
 } from '../enums/contracting.enums.js';
+
+const SORT_COLUMN_MAP: Record<ContractRequestSortBy, string> = {
+  [ContractRequestSortBy.REGISTRATION_YEAR]: 'request.registrationYear',
+  [ContractRequestSortBy.CONSECUTIVE_NUMBER]: 'request.consecutiveNumber',
+  [ContractRequestSortBy.ECIE_INTERNAL_CODE]: 'request.ecieInternalCode',
+  [ContractRequestSortBy.UEB_ENTRY_DATE]: 'request.uebEntryDate',
+  [ContractRequestSortBy.SIGNATURE_DATE]: 'request.signatureDate',
+  [ContractRequestSortBy.EXPIRATION_DATE]: 'request.expirationDate',
+  [ContractRequestSortBy.AMOUNT]: 'request.amount',
+  [ContractRequestSortBy.CREATED_AT]: 'request.createdAt',
+};
 
 /**
  * Servicio de dominio para la gestión de solicitudes de contrato.
@@ -77,6 +95,10 @@ export class ContractRequestService {
   async findAll(
     query: FindContractRequestsQueryDto,
   ): Promise<PaginatedResult<ContractRequest>> {
+    const page = query.page ?? DEFAULT_PAGE;
+    const limit = query.limit ?? DEFAULT_CONTRACT_REQUESTS_LIMIT;
+    const skip = (page - 1) * limit;
+
     const qb = this.requestRepo
       .createQueryBuilder('request')
       .leftJoinAndSelect('request.counterparty', 'counterparty')
@@ -84,10 +106,11 @@ export class ContractRequestService {
       .leftJoinAndSelect('request.specializedArea', 'specializedArea')
       .leftJoinAndSelect('request.parentContract', 'parentContract');
 
-    if (query.search) {
+    const trimmedSearch = query.search?.trim();
+    if (trimmedSearch) {
       qb.andWhere(
-        '(request.ecieInternalCode LIKE :search OR request.subject LIKE :search OR request.counterpartyContractNumber LIKE :search)',
-        { search: `%${query.search}%` },
+        '(request.ecieInternalCode LIKE :search OR request.subject LIKE :search OR request.counterpartyContractNumber LIKE :search OR request.uebMinutesReference LIKE :search OR request.remarks LIKE :search OR counterparty.officialName LIKE :search OR counterparty.acronym LIKE :search)',
+        { search: `%${trimmedSearch}%` },
       );
     }
 
@@ -109,6 +132,18 @@ export class ContractRequestService {
       });
     }
 
+    if (query.parentContractId) {
+      qb.andWhere('request.parentContractId = :parentContractId', {
+        parentContractId: query.parentContractId,
+      });
+    }
+
+    if (query.uebMinuteId) {
+      qb.andWhere('request.uebMinuteId = :uebMinuteId', {
+        uebMinuteId: query.uebMinuteId,
+      });
+    }
+
     if (query.instrumentCategory) {
       qb.andWhere('request.instrumentCategory = :instrumentCategory', {
         instrumentCategory: query.instrumentCategory,
@@ -118,6 +153,12 @@ export class ContractRequestService {
     if (query.approvalStatus) {
       qb.andWhere('request.approvalStatus = :approvalStatus', {
         approvalStatus: query.approvalStatus,
+      });
+    }
+
+    if (query.economyArchiveStatus) {
+      qb.andWhere('request.economyArchiveStatus = :economyArchiveStatus', {
+        economyArchiveStatus: query.economyArchiveStatus,
       });
     }
 
@@ -133,19 +174,97 @@ export class ContractRequestService {
       });
     }
 
-    if (query.registrationYear) {
+    if (query.registrationYear !== undefined) {
       qb.andWhere('request.registrationYear = :registrationYear', {
         registrationYear: query.registrationYear,
       });
     }
 
-    const [requests, total] = await qb
-      .orderBy('request.createdAt', 'DESC')
-      .take(query.limit)
-      .skip(query.skip)
-      .getManyAndCount();
+    if (query.consecutiveNumber !== undefined) {
+      qb.andWhere('request.consecutiveNumber = :consecutiveNumber', {
+        consecutiveNumber: query.consecutiveNumber,
+      });
+    }
 
-    return buildPaginatedResult(requests, total, query.page, query.limit);
+    const trimmedCurrency = query.currency?.trim().toUpperCase();
+    if (trimmedCurrency) {
+      qb.andWhere('request.currency = :currency', {
+        currency: trimmedCurrency,
+      });
+    }
+
+    if (query.uebEntryDateFrom) {
+      qb.andWhere('request.uebEntryDate >= :uebEntryDateFrom', {
+        uebEntryDateFrom: query.uebEntryDateFrom,
+      });
+    }
+
+    if (query.uebEntryDateTo) {
+      qb.andWhere('request.uebEntryDate <= :uebEntryDateTo', {
+        uebEntryDateTo: query.uebEntryDateTo,
+      });
+    }
+
+    if (query.signatureDateFrom) {
+      qb.andWhere('request.signatureDate >= :signatureDateFrom', {
+        signatureDateFrom: query.signatureDateFrom,
+      });
+    }
+
+    if (query.signatureDateTo) {
+      qb.andWhere('request.signatureDate <= :signatureDateTo', {
+        signatureDateTo: query.signatureDateTo,
+      });
+    }
+
+    if (query.expirationDateFrom) {
+      qb.andWhere('request.expirationDate >= :expirationDateFrom', {
+        expirationDateFrom: query.expirationDateFrom,
+      });
+    }
+
+    if (query.expirationDateTo) {
+      qb.andWhere('request.expirationDate <= :expirationDateTo', {
+        expirationDateTo: query.expirationDateTo,
+      });
+    }
+
+    if (query.minAmount !== undefined) {
+      qb.andWhere('request.amount >= :minAmount', {
+        minAmount: query.minAmount,
+      });
+    }
+
+    if (query.maxAmount !== undefined) {
+      qb.andWhere('request.amount <= :maxAmount', {
+        maxAmount: query.maxAmount,
+      });
+    }
+
+    if (query.expiredOnly) {
+      const today = new Date().toISOString().slice(0, 10);
+      qb.andWhere(
+        'request.expirationDate IS NOT NULL AND request.expirationDate < :today AND request.approvalStatus != :cancelledStatus',
+        { today, cancelledStatus: RequestStatus.CANCELLED },
+      );
+    }
+
+    const sortOrder = query.sortOrder ?? SortOrder.DESC;
+    if (query.sortBy) {
+      qb.orderBy(SORT_COLUMN_MAP[query.sortBy], sortOrder).addOrderBy(
+        'request.consecutiveNumber',
+        SortOrder.DESC,
+      );
+    } else {
+      qb.orderBy('request.registrationYear', sortOrder).addOrderBy(
+        'request.consecutiveNumber',
+        sortOrder,
+      );
+    }
+
+    const [requests, total] = await qb.take(limit).skip(skip).getManyAndCount();
+
+    return buildPaginatedResult(requests, total, page, limit);
   }
 
   async findOne(id: string): Promise<ContractRequest> {

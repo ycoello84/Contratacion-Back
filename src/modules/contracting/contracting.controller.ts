@@ -10,6 +10,8 @@ import {
   Post,
   Query,
 } from '@nestjs/common';
+import { ApiBearerAuth, ApiOperation, ApiTags } from '@nestjs/swagger';
+import { type PaginatedResult } from '../../common/dto/pagination.dto.js';
 import { ContractRequestService } from './services/contract-request.service.js';
 import { CreateContractRequestDto } from './dto/create-contract-request.dto.js';
 import { FindContractRequestsQueryDto } from './dto/find-contract-requests-query.dto.js';
@@ -19,6 +21,8 @@ import { Roles } from '../../common/decorators/roles.decorator.js';
 import { UserRole } from '../../modules/users/entities/user-role.enum.js';
 import { REQUEST_STATUS_METADATA } from './enums/contracting.enums.js';
 
+@ApiTags('Contratación')
+@ApiBearerAuth()
 @Controller('contracting')
 export class ContractingController {
   constructor(private readonly service: ContractRequestService) {}
@@ -30,7 +34,13 @@ export class ContractingController {
   }
 
   @Get('requests')
-  findAll(@Query() query: FindContractRequestsQueryDto) {
+  @ApiOperation({
+    summary:
+      'Lista solicitudes de contrato con filtros combinables, ordenamiento y paginado de 10 elementos por defecto',
+  })
+  findAll(
+    @Query() query: FindContractRequestsQueryDto,
+  ): Promise<PaginatedResult<ContractRequest>> {
     return this.service.findAll(query);
   }
 

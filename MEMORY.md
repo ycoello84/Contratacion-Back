@@ -1,5 +1,36 @@
 # MEMORY.md - Historial de Cambios y Progreso
 
+## [2026-12-14] - Refactorización de `GET /contracting/requests` (`findAll`) con Filtrado Completo y Paginado de 10 por Defecto
+
+### Cambios realizados:
+1. **`src/modules/contracting/dto/find-contract-requests-query.dto.ts`:**
+   - Límite por defecto cambiado a `10` (`DEFAULT_CONTRACT_REQUESTS_LIMIT = 10`), manteniendo `page = 1` y `MAX_LIMIT = 100`.
+   - Agregados filtros completos y decoradores Swagger (`@ApiPropertyOptional`): `parentContractId`, `uebMinuteId`, `economyArchiveStatus`, `consecutiveNumber`, `currency`, rangos de fechas (`uebEntryDateFrom/To`, `signatureDateFrom/To`, `expirationDateFrom/To`), rango de montos (`minAmount`, `maxAmount`), `expiredOnly`, y ordenamiento (`sortBy` con enum `ContractRequestSortBy`, `sortOrder` `ASC`/`DESC`).
+2. **`src/modules/contracting/services/contract-request.service.ts` y `src/modules/contracting/contracting.controller.ts`:**
+   - `search` ampliado para buscar también en `counterparty.officialName`, `counterparty.acronym`, `uebMinutesReference` y `remarks`.
+   - Ordenamiento por defecto determinístico (`registrationYear DESC`, `consecutiveNumber DESC`) y tipado explícito `Promise<PaginatedResult<ContractRequest>>` con `@ApiTags` y `@ApiOperation`.
+3. **Pruebas y calidad:**
+   - Agregadas pruebas unitarias en `src/modules/contracting/services/contract-request.service.spec.ts` (4 tests).
+   - Verificado con `pnpm run build`, `pnpm run lint` (`0 warnings, 0 errors`) y `pnpm run test` (`15/15` pasando).
+
+---
+
+## [2026-12-14] - Sincronización Completa del "Registro del CC" (2025 y 2026 Actualizado)
+
+### Cambios realizados:
+1. **Datasets normalizados del Registro del CC (`src/database/cc-sync/`):**
+   - `data-2025.ts`: 205 contratos del Excel 2025 (filas 8–212), mapas de colores (`APPROVED_COMPANY`, `PENDING_COMPANY`, `REJECTED_COMPANY`, `CANCELLED`, archivo gris en Economía), decodificación de fecha serial (`46231` → `2026-07-28` en `ECIE 2024-20-68-1`) y comentarios OFC.
+   - `data-2026.ts`: 111 contratos del Excel 2026 actualizado (filas 8–118), incorporando los 6 nuevos registros (`No. 106`–`No. 111`: `ECIE 2026-20-43-1`, `ECIE 2026-20-53`, `ECIE 2026-20-54`, `ECIE 2026-20-55`, `ECIE 2026-20-27-2`, `ECIE 2026-20-56`) y actualizaciones de estados, fechas de firma/vencimiento, comentarios OFC y objetos/valores completados (`No. 101`–`104`).
+2. **Script de sincronización transaccional (`src/database/sync-cc-registry.ts` y `package.json`):**
+   - Nuevo comando `pnpm run sync:cc` (`nest build && node dist/database/sync-cc-registry.js`) que realiza upsert ACID por `ecie_internal_code`, preservando UUIDs y relaciones existentes, crea automáticamente áreas faltantes (`CLIENTE_3`, `CLIENTE_4`, `CLIENTE_6`, `CLIENTE_7`, `CLIENTE_10`, `CLIENTE_12`) y contrapartes canónicas, y resuelve jerarquías `parent_contract_id` intra-año e inter-año (2025 ↔ 2026).
+3. **Ejecución y verificación en MySQL (`contratacion_db`):**
+   - **2025:** `205` contratos insertados (`140 APPROVED_OK`, `53 APPROVED_COMPANY`, `5 PENDING_COMPANY`, `4 CANCELLED`, `2 MISSING_DATA`, `1 REJECTED_COMPANY`), `80` nuevas contrapartes.
+   - **2026:** `6` contratos nuevos insertados, `105` existentes actualizados (`61 APPROVED_OK`, `43 APPROVED_COMPANY`, `4 REJECTED_COMPANY`, `3 CANCELLED`, más `1` registro de prueba `ECIE-TEST-FE-999`), `3` nuevas contrapartes.
+   - **Totales en BD:** `317` contratos (`205` de 2025 + `112` de 2026), `140` contrapartes, `17` áreas especializadas y `67` relaciones padre-hijo (`59` nuevas vinculadas, de las cuales `29` enlazan suplementos/específicos de 2026 con contratos marco de 2025).
+   - Validación limpia con `pnpm run lint` (`0 warnings, 0 errors` en 91 archivos).
+
+---
+
 ## [2026-12-13] - Verificación e Inserción de Contratos Faltantes de la Pestaña "Registro del CC"
 
 ### Cambios realizados:
