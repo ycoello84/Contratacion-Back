@@ -1,5 +1,18 @@
 # MEMORY.md - Historial de Cambios y Progreso
 
+## [2026-12-15] - Enriquecimiento de `ContractRequestService.findAll` con `id` y `name` de Empresa (`companies`)
+
+### Cambios realizados:
+1. **`src/modules/contracting/contracting.module.ts`:** registrado `Company` en `TypeOrmModule.forFeature([...])`.
+2. **`src/modules/contracting/services/contract-request.service.ts` y `src/modules/contracting/contracting.controller.ts`:**
+   - Inyectado `@InjectRepository(Company)` y definidos los tipos `ContractRequestCompanySummary` (`{ id: number; name: string }`) y `ContractRequestListItem`.
+   - `findAll` adjunta `company: { id, name } | null` a cada contrato devuelto, resolviendo la empresa contra `companies` por `taxId`, nombre normalizado (`UEB` ↔ `Unidad Empresarial de Base`) o siglas.
+3. **Pruebas y validación:**
+   - Actualizado `src/modules/contracting/services/contract-request.service.spec.ts` (5 tests pasando, 16/16 en total).
+   - Verificado con `pnpm run build`, `pnpm run lint` (`0 warnings, 0 errors`) y `pnpm run test`.
+
+---
+
 ## [2026-12-14] - Carga Deduplicada de Empresas (`Registro del CC`) y Acuerdos (`Acuerdos`) 2025–2026
 
 ### Cambios realizados:

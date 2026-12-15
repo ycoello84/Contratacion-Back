@@ -12,7 +12,10 @@ import {
 } from '@nestjs/common';
 import { ApiBearerAuth, ApiOperation, ApiTags } from '@nestjs/swagger';
 import { type PaginatedResult } from '../../common/dto/pagination.dto.js';
-import { ContractRequestService } from './services/contract-request.service.js';
+import {
+  type ContractRequestListItem,
+  ContractRequestService,
+} from './services/contract-request.service.js';
 import { CreateContractRequestDto } from './dto/create-contract-request.dto.js';
 import { FindContractRequestsQueryDto } from './dto/find-contract-requests-query.dto.js';
 import { UpdateContractRequestDto } from './dto/update-contract-request.dto.js';
@@ -40,7 +43,7 @@ export class ContractingController {
   })
   findAll(
     @Query() query: FindContractRequestsQueryDto,
-  ): Promise<PaginatedResult<ContractRequest>> {
+  ): Promise<PaginatedResult<ContractRequestListItem>> {
     return this.service.findAll(query);
   }
 

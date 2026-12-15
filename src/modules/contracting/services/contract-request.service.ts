@@ -11,6 +11,7 @@ import {
   DEFAULT_PAGE,
   PaginatedResult,
 } from '../../../common/dto/pagination.dto.js';
+import { Company } from '../../companies/entities/company.entity.js';
 import { CreateContractRequestDto } from '../dto/create-contract-request.dto.js';
 import {
   ContractRequestSortBy,
@@ -28,6 +29,25 @@ import {
   InstrumentCategory,
   RequestStatus,
 } from '../enums/contracting.enums.js';
+
+export interface ContractRequestCompanySummary {
+  id: number;
+  name: string;
+}
+
+export type ContractRequestListItem = ContractRequest & {
+  company: ContractRequestCompanySummary | null;
+};
+
+const normalizeCompanyKey = (value: string): string =>
+  value
+    .normalize('NFD')
+    .replace(/[\u0300-\u036f]/g, '')
+    .toLowerCase()
+    .replace(/^(la|el|los|las)\s+/i, '')
+    .replace(/\bunidad empresarial de base\b/g, 'ueb')
+    .replace(/[^a-z0-9]+/g, ' ')
+    .trim();
 
 const SORT_COLUMN_MAP: Record<ContractRequestSortBy, string> = {
   [ContractRequestSortBy.REGISTRATION_YEAR]: 'request.registrationYear',
@@ -56,6 +76,8 @@ export class ContractRequestService {
     private readonly contractTypeRepo: Repository<ContractType>,
     @InjectRepository(SpecializedArea)
     private readonly specializedAreaRepo: Repository<SpecializedArea>,
+    @InjectRepository(Company)
+    private readonly companyRepo: Repository<Company>,
     private readonly dataSource: DataSource,
   ) {}
 
@@ -94,7 +116,7 @@ export class ContractRequestService {
 
   async findAll(
     query: FindContractRequestsQueryDto,
-  ): Promise<PaginatedResult<ContractRequest>> {
+  ): Promise<PaginatedResult<ContractRequestListItem>> {
     const page = query.page ?? DEFAULT_PAGE;
     const limit = query.limit ?? DEFAULT_CONTRACT_REQUESTS_LIMIT;
     const skip = (page - 1) * limit;
@@ -263,8 +285,69 @@ export class ContractRequestService {
     }
 
     const [requests, total] = await qb.take(limit).skip(skip).getManyAndCount();
+    const enrichedRequests = await this.attachCompanySummary(requests);
 
-    return buildPaginatedResult(requests, total, page, limit);
+    return buildPaginatedResult(enrichedRequests, total, page, limit);
+  }
+
+  private async attachCompanySummary(
+    requests: ContractRequest[],
+  ): Promise<ContractRequestListItem[]> {
+    if (requests.length === 0) {
+      return [];
+    }
+
+    const companies = await this.companyRepo.find({
+      select: {
+        id: true,
+        businessName: true,
+        acronym: true,
+        taxId: true,
+      },
+    });
+
+    const byTaxId = new Map<string, ContractRequestCompanySummary>();
+    const byName = new Map<string, ContractRequestCompanySummary>();
+    const byAcronym = new Map<string, ContractRequestCompanySummary>();
+
+    for (const company of companies) {
+      const summary: ContractRequestCompanySummary = {
+        id: company.id,
+        name: company.businessName,
+      };
+      if (company.taxId) {
+        byTaxId.set(company.taxId.trim().toUpperCase(), summary);
+      }
+      const nameKey = normalizeCompanyKey(company.businessName);
+      if (nameKey && !byName.has(nameKey)) {
+        byName.set(nameKey, summary);
+      }
+      if (company.acronym) {
+        const acronymKey = normalizeCompanyKey(company.acronym);
+        if (acronymKey && !byAcronym.has(acronymKey)) {
+          byAcronym.set(acronymKey, summary);
+        }
+      }
+    }
+
+    return requests.map((request) => {
+      const cp = request.counterparty;
+      let company: ContractRequestCompanySummary | null = null;
+
+      if (cp) {
+        const taxKey = cp.taxOrReeupCode?.trim().toUpperCase();
+        const nameKey = cp.officialName ? normalizeCompanyKey(cp.officialName) : '';
+        const acronymKey = cp.acronym ? normalizeCompanyKey(cp.acronym) : '';
+
+        company =
+          (taxKey ? byTaxId.get(taxKey) : undefined) ??
+          (nameKey ? byName.get(nameKey) : undefined) ??
+          (acronymKey ? byAcronym.get(acronymKey) : undefined) ??
+          null;
+      }
+
+      return Object.assign(request, { company });
+    });
   }
 
   async findOne(id: string): Promise<ContractRequest> {

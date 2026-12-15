@@ -1,5 +1,6 @@
 import { Module } from '@nestjs/common';
 import { TypeOrmModule } from '@nestjs/typeorm';
+import { Company } from '../companies/entities/company.entity.js';
 import { ContractingController } from './contracting.controller.js';
 import { ContractRequestService } from './services/contract-request.service.js';
 import { DatabaseSeederService } from './seeds/database-seeder.service.js';
@@ -19,6 +20,7 @@ import { SpecializedArea } from './entities/specialized-area.entity.js';
       ContractType,
       Counterparty,
       SpecializedArea,
+      Company,
     ]),
   ],
   controllers: [ContractingController],

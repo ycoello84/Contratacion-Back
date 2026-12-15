@@ -1,5 +1,6 @@
 import { vi } from 'vitest';
 import type { DataSource, Repository } from 'typeorm';
+import { Company } from '../../companies/entities/company.entity.js';
 import {
   ContractRequestSortBy,
   DEFAULT_CONTRACT_REQUESTS_LIMIT,
@@ -35,6 +36,9 @@ describe('ContractRequestService.findAll', () => {
   let requestRepo: {
     createQueryBuilder: ReturnType<typeof vi.fn>;
   };
+  let companyRepo: {
+    find: ReturnType<typeof vi.fn>;
+  };
 
   beforeEach(() => {
     qb = {
@@ -51,11 +55,16 @@ describe('ContractRequestService.findAll', () => {
       createQueryBuilder: vi.fn().mockReturnValue(qb),
     };
 
+    companyRepo = {
+      find: vi.fn().mockResolvedValue([]),
+    };
+
     service = new ContractRequestService(
       requestRepo as unknown as Repository<ContractRequest>,
       {} as Repository<Counterparty>,
       {} as Repository<ContractType>,
       {} as Repository<SpecializedArea>,
+      companyRepo as unknown as Repository<Company>,
       {} as DataSource,
     );
   });
@@ -175,5 +184,44 @@ describe('ContractRequestService.findAll', () => {
 
     expect(qb.orderBy).toHaveBeenCalledWith('request.amount', SortOrder.ASC);
     expect(qb.addOrderBy).toHaveBeenCalledWith('request.consecutiveNumber', SortOrder.DESC);
+  });
+
+  it('adjunta el id y nombre de la empresa (company) correspondiente a cada contrato', async () => {
+    const reqMatched = {
+      id: 'req-1',
+      counterparty: {
+        officialName: 'Servicios Especializados de Protección S.A., UEB SEPSA Holguín',
+        acronym: 'SEPSA Holguín',
+        taxOrReeupCode: null,
+      },
+    } as unknown as ContractRequest;
+
+    const reqUnmatched = {
+      id: 'req-2',
+      counterparty: {
+        officialName: 'Entidad Sin Registro En Companies',
+        acronym: null,
+        taxOrReeupCode: null,
+      },
+    } as unknown as ContractRequest;
+
+    qb.getManyAndCount.mockResolvedValue([[reqMatched, reqUnmatched], 2]);
+    companyRepo.find.mockResolvedValue([
+      {
+        id: 4,
+        businessName:
+          'SERVICIOS ESPECIALIZADOS DE PROTECCION S.A, Unidad Empresarial de Base SEPSA Holguín',
+        acronym: 'SEPSA',
+        taxId: 'SS-001-2000',
+      },
+    ]);
+
+    const result = await service.findAll(new FindContractRequestsQueryDto());
+
+    expect(result.data[0].company).toEqual({
+      id: 4,
+      name: 'SERVICIOS ESPECIALIZADOS DE PROTECCION S.A, Unidad Empresarial de Base SEPSA Holguín',
+    });
+    expect(result.data[1].company).toBeNull();
   });
 });
